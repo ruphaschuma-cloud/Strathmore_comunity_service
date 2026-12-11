@@ -1,0 +1,29 @@
+services:
+  - type: web
+    name: community-service
+    runtime: docker
+    plan: free
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      - key: APP_KEY
+        sync: false
+      - key: APP_URL
+        sync: false
+      - key: APP_TIMEZONE
+        value: Africa/Nairobi
+      - key: LOG_CHANNEL
+        value: stderr
+      - key: DB_CONNECTION
+        value: pgsql
+      - key: DB_URL
+        fromDatabase:
+          name: community-db
+          property: connectionString
+      - key: SEED_DEMO
+        value: "true"
+databases:
+  - name: community-db
+    plan: free
