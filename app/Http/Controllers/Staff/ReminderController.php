@@ -9,7 +9,10 @@ class ReminderController extends Controller
 {
     public function send()
     {
-        $n = Reminders::send();
-        return back()->with('ok', $n ? "$n reminder(s) sent." : 'No activities need reminders right now.');
+        $r = Reminders::run();
+        if ($r['activities'] === 0) {
+            return back()->with('error', 'No reminders sent: no published activity starts between now and the end of tomorrow, or they were already reminded.');
+        }
+        return back()->with('ok', "{$r['sent']} reminder(s) sent for {$r['activities']} activity(ies).");
     }
 }

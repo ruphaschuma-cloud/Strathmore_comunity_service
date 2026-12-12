@@ -37,6 +37,7 @@ class Activity extends Model
     public function project() { return $this->belongsTo(Project::class); }
     public function partner() { return $this->belongsTo(Partner::class); }
     public function leaderships() { return $this->hasMany(Leadership::class); }
+    public function announcements() { return $this->hasMany(Announcement::class)->latest(); }
     public function registrations() { return $this->hasMany(Registration::class); }
 
     public function taken(): int { return $this->registrations()->where('status', 'registered')->count(); }

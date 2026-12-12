@@ -3,6 +3,20 @@
 @section('content')
 <h1>{{ $activity->title }}</h1>
 <p class="mut">{{ $activity->start_at->format('D j M Y, g:i A') }} – {{ $activity->end_at->format('g:i A') }} · {{ $activity->location }}</p>
+<div class="card">
+  <h2 style="margin-top:0">Post an update to volunteers</h2>
+  <p class="mut">Share important information (meeting point, what to bring, a change). Everyone registered gets a notice and sees it on the activity page.</p>
+  <form method="post" action="{{ route('leader.announce', $activity) }}">@csrf
+    <textarea name="message" maxlength="500" required placeholder="e.g. Meet at the main gate at 7:45 AM. Bring gloves and water."></textarea>
+    <p><button class="btn">Post update</button></p>
+  </form>
+  @foreach($announcements as $n)
+    <div style="border-top:1px solid var(--line);padding:10px 0;display:flex;justify-content:space-between;gap:12px">
+      <div>{{ $n->message }}<div class="mut">{{ $n->author->name }} · {{ $n->created_at->diffForHumans() }}</div></div>
+      <form method="post" action="{{ route('leader.announce.remove', [$activity, $n]) }}">@csrf @method('DELETE')<button class="btn ghost sm">Remove</button></form>
+    </div>
+  @endforeach
+</div>
 <form method="post" action="{{ route('leader.save', $activity) }}" class="card scroll">@csrf
   <h2 style="margin-top:0">Attendance and service time</h2>
   <p class="mut">Mark each volunteer, then submit. Hours are calculated from the actual times minus breaks. Staff verify before they count. Changing an approved record needs a reason.</p>

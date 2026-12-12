@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Activity;
+use App\Models\Announcement;
 use App\Models\AuditLog;
 use App\Models\Notice;
 use App\Models\Participation;
@@ -24,7 +25,30 @@ class LeaderController extends Controller
         $this->authorizeLeader($request, $activity);
         $regs = Registration::with('user', 'participation')->where('activity_id', $activity->id)
             ->where('status', 'registered')->get();
-        return view('leader.show', compact('activity', 'regs'));
+        $announcements = $activity->announcements()->with('author')->get();
+        return view('leader.show', compact('activity', 'regs', 'announcements'));
+    }
+
+    /** A leader posts an update or important information; every registered volunteer gets a notice. */
+    public function announce(Request $request, Activity $activity)
+    {
+        $this->authorizeLeader($request, $activity);
+        $d = $request->validate(['message' => 'required|string|max:500']);
+        $me = $request->user();
+        Announcement::create(['activity_id' => $activity->id, 'user_id' => $me->id, 'message' => $d['message']]);
+
+        $notice = mb_substr("{$activity->title}: {$d['message']}", 0, 300);
+        $ids = Registration::where('activity_id', $activity->id)->where('status', 'registered')->where('user_id', '!=', $me->id)->pluck('user_id');
+        foreach ($ids as $uid) Notice::send($uid, $notice);
+        return back()->with('ok', 'Posted. '.$ids->count().' volunteer(s) notified.');
+    }
+
+    public function removeAnnouncement(Request $request, Activity $activity, Announcement $announcement)
+    {
+        $this->authorizeLeader($request, $activity);
+        abort_unless($announcement->activity_id === $activity->id, 404);
+        $announcement->delete();
+        return back()->with('ok', 'Update removed.');
     }
 
     public function save(Request $request, Activity $activity)

@@ -38,6 +38,9 @@ class PublicController extends Controller
         $mine = auth()->check()
             ? Registration::where('activity_id', $activity->id)->where('user_id', auth()->id())->where('status', 'registered')->first()
             : null;
-        return view('activities.show', ['a' => $activity, 'mine' => $mine]);
+        $u = auth()->user();
+        $see = $u && ($mine || $u->isStaff() || $u->leadsActivity($activity));
+        $updates = $see ? $activity->announcements()->with('author')->get() : collect();
+        return view('activities.show', ['a' => $activity, 'mine' => $mine, 'updates' => $updates]);
     }
 }

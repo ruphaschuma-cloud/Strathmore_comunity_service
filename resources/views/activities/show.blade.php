@@ -39,6 +39,14 @@
     <button class="btn ghost" type="button" id="copy">Copy link</button>
   </div>
 </div>
+@if($updates->count())
+<div class="card">
+  <h2 style="margin-top:0">Updates from the leaders</h2>
+  @foreach($updates as $n)
+    <div style="padding:8px 0;border-top:1px solid var(--line)">{{ $n->message }}<div class="mut">{{ $n->author->name }} · {{ $n->created_at->diffForHumans() }}</div></div>
+  @endforeach
+</div>
+@endif
 <script>
 document.getElementById('copy').addEventListener('click', function(){
   var b=this, url={{ \Illuminate\Support\Js::from(route('activities.show', $a)) }};

@@ -74,7 +74,11 @@ class StaffController extends Controller
     public function storeProject(Request $request)
     {
         $d = $request->validate(['name' => 'required|max:120', 'description' => 'nullable|max:600']);
-        $p = Project::create($d + ['active' => true]);
+        $name = trim($d['name']);
+        if (Project::whereRaw('lower(name) = ?', [mb_strtolower($name)])->exists()) {
+            return back()->with('error', "A project called \"{$name}\" already exists, so nothing was added.");
+        }
+        $p = Project::create(['name' => $name, 'description' => $d['description'] ?? null, 'active' => true]);
         AuditLog::record($request->user()->id, 'create_project', "project:{$p->id}");
         return back()->with('ok', 'Project added. Choose it when you create or edit an activity.');
     }

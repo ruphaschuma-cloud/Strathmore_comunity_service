@@ -151,7 +151,13 @@ class ModulesTest extends TestCase
 
     public function test_staff_button_sends_reminders(): void
     {
-        $this->actingAs($this->user('staff', ['staff']))->post('/staff/reminders')->assertRedirect()->assertSessionHas('ok');
+        $s = $this->user('staff', ['staff']);
+        $this->actingAs($s)->post('/staff/reminders')->assertRedirect()->assertSessionHas('error');
+        $a = $this->activity(['start_at' => now()->addDay()->endOfDay()->subHour(), 'end_at' => now()->addDay()->endOfDay()]);
+        $v = $this->user('vol');
+        Registration::create(['activity_id' => $a->id, 'user_id' => $v->id, 'status' => 'registered']);
+        $this->actingAs($s)->post('/staff/reminders')->assertSessionHas('ok');
+        $this->assertSame(1, Notice::where('user_id', $v->id)->count());
     }
 
     public function test_profile_summary_and_attended_list(): void
@@ -163,5 +169,30 @@ class ModulesTest extends TestCase
             'actual_end' => now(), 'break_minutes' => 0, 'review_state' => 'approved']);
         $this->actingAs($u)->get('/profile')->assertOk()->assertSee('Activities attended')->assertSee('vol@strathmore.edu');
         $this->actingAs($u)->get('/profile/activities')->assertOk()->assertSee('Tree planting');
+    }
+
+    public function test_leader_posts_update_and_registered_volunteers_see_it(): void
+    {
+        $a = $this->activity();
+        $leader = $this->user('lead');
+        \App\Models\Leadership::create(['activity_id' => $a->id, 'user_id' => $leader->id]);
+        $reg = $this->user('reg');
+        $other = $this->user('other');
+        Registration::create(['activity_id' => $a->id, 'user_id' => $reg->id, 'status' => 'registered']);
+
+        $this->actingAs($leader)->post("/leader/{$a->id}/announce", ['message' => 'Meet at the gate at 7:45'])->assertSessionHas('ok');
+        $this->assertSame(1, Notice::where('user_id', $reg->id)->count());
+        $this->assertSame(0, Notice::where('user_id', $other->id)->count());
+        $this->actingAs($reg)->get("/activities/{$a->id}")->assertSee('Meet at the gate at 7:45');
+        $this->actingAs($other)->get("/activities/{$a->id}")->assertDontSee('Meet at the gate at 7:45');
+        $this->actingAs($reg)->post("/leader/{$a->id}/announce", ['message' => 'x'])->assertForbidden();
+    }
+
+    public function test_existing_project_is_not_added_twice(): void
+    {
+        $s = $this->user('staff', ['staff']);
+        $this->actingAs($s)->post('/staff/projects', ['name' => 'Tree Planting', 'description' => 'x'])->assertSessionHas('ok');
+        $this->actingAs($s)->post('/staff/projects', ['name' => '  tree planting ', 'description' => 'y'])->assertSessionHas('error');
+        $this->assertSame(1, \App\Models\Project::count());
     }
 }

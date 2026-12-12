@@ -57,6 +57,8 @@ Route::middleware('auth')->group(function () {
         Route::get('/', [LeaderController::class, 'index'])->name('leader.index');
         Route::get('/{activity}', [LeaderController::class, 'show'])->name('leader.show');
         Route::post('/{activity}', [LeaderController::class, 'save'])->name('leader.save');
+        Route::post('/{activity}/announce', [LeaderController::class, 'announce'])->middleware('throttle:20,1')->name('leader.announce');
+        Route::delete('/{activity}/announce/{announcement}', [LeaderController::class, 'removeAnnouncement'])->name('leader.announce.remove');
     });
 
     Route::middleware(RequireRole::class.':staff')->prefix('staff')->name('staff.')->group(function () {

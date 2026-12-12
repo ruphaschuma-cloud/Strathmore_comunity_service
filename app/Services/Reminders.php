@@ -7,12 +7,12 @@ use App\Models\Notice;
 
 class Reminders
 {
-    /** Notify registered volunteers of activities starting within ~30 hours. Each activity is reminded once. */
-    public static function send(): int
+    /** Remind registered volunteers of published activities starting from now until the end of tomorrow. Each activity once. */
+    public static function run(): array
     {
         $sent = 0;
         $activities = Activity::where('status', 'published')->whereNull('reminded_at')
-            ->whereBetween('start_at', [now(), now()->addHours(30)])->get();
+            ->whereBetween('start_at', [now(), now()->addDay()->endOfDay()])->get();
 
         foreach ($activities as $a) {
             $msg = "Reminder: {$a->title} starts {$a->start_at->format('D j M, g:i A')} at {$a->location}.";
@@ -22,6 +22,11 @@ class Reminders
             }
             $a->update(['reminded_at' => now()]);
         }
-        return $sent;
+        return ['activities' => $activities->count(), 'sent' => $sent];
+    }
+
+    public static function send(): int
+    {
+        return self::run()['sent'];
     }
 }

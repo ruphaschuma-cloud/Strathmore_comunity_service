@@ -3,7 +3,8 @@
 @section('content')
 <h1>Projects</h1>
 <p class="mut">Projects group activities. Active projects appear on the landing page; each opens a page listing its activities.</p>
-<form class="card" method="post" action="{{ route('staff.projects.store') }}">@csrf
+<p><button type="button" class="btn" onclick="var f=document.getElementById('newproject');f.hidden=!f.hidden;if(!f.hidden)document.getElementById('name').focus()">+ Add project</button></p>
+<form class="card" id="newproject" hidden method="post" action="{{ route('staff.projects.store') }}">@csrf
   <h2 style="margin-top:0">Add a project</h2>
   <label for="name">Name</label><input id="name" name="name" required>
   <label for="description">Short description</label><textarea id="description" name="description"></textarea>
