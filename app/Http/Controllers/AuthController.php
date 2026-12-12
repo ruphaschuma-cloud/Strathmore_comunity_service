@@ -25,7 +25,7 @@ class AuthController extends Controller
             return back()->withErrors(['email' => 'Email or password is incorrect.'])->onlyInput('email');
         }
         $request->session()->regenerate();
-        return redirect()->intended(route('dashboard'));
+        return redirect()->intended(route('home'));
     }
 
     public function showRegister() { return view('auth.register'); }
@@ -41,7 +41,7 @@ class AuthController extends Controller
         $user = User::create($data);
         UserRole::create(['user_id' => $user->id, 'role' => 'volunteer']);
         Auth::login($user);
-        return redirect()->intended(route('dashboard'));
+        return redirect()->intended(route('home'));
     }
 
     public function logout(Request $request)

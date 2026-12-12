@@ -10,6 +10,7 @@ class PublicController extends Controller
 {
     public function landing()
     {
+        if (auth()->guest()) return redirect()->route('login'); // sign in comes first
         $featured = Activity::where('featured', true)->whereNotIn('status', ['draft', 'archived'])->first();
         $upcoming = Activity::where('status', 'published')->where('end_at', '>=', now())->orderBy('start_at')->take(6)->get();
         $projects = Project::where('active', true)->orderBy('name')
