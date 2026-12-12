@@ -153,4 +153,15 @@ class ModulesTest extends TestCase
     {
         $this->actingAs($this->user('staff', ['staff']))->post('/staff/reminders')->assertRedirect()->assertSessionHas('ok');
     }
+
+    public function test_profile_summary_and_attended_list(): void
+    {
+        $u = $this->user('vol');
+        $a = $this->activity(['title' => 'Tree planting']);
+        $r = Registration::create(['activity_id' => $a->id, 'user_id' => $u->id, 'status' => 'registered']);
+        \App\Models\Participation::create(['registration_id' => $r->id, 'attendance' => 'attended', 'actual_start' => now()->subHours(3),
+            'actual_end' => now(), 'break_minutes' => 0, 'review_state' => 'approved']);
+        $this->actingAs($u)->get('/profile')->assertOk()->assertSee('Activities attended')->assertSee('vol@strathmore.edu');
+        $this->actingAs($u)->get('/profile/activities')->assertOk()->assertSee('Tree planting');
+    }
 }
