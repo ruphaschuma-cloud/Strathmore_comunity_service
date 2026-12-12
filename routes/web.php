@@ -4,6 +4,8 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LeaderController;
 use App\Http\Controllers\MembershipController;
+use App\Http\Controllers\MpesaController;
+use App\Http\Controllers\Staff\PaymentSettingsController;
 use App\Http\Controllers\PublicController;
 use App\Http\Controllers\RegistrationController;
 use App\Http\Controllers\Staff\StaffController;
@@ -14,6 +16,9 @@ Route::get('/', [PublicController::class, 'landing'])->name('home');
 Route::get('/activities', [PublicController::class, 'index'])->name('activities.index');
 Route::get('/activities/{activity}', [PublicController::class, 'show'])->name('activities.show');
 Route::get('/projects/{project}', [PublicController::class, 'project'])->name('projects.show');
+
+// Safaricom calls this without a browser session, so the web middleware (including CSRF) is skipped.
+Route::post('/pay/callback/{token}', [MpesaController::class, 'callback'])->withoutMiddleware('web')->name('pay.callback');
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
@@ -28,6 +33,8 @@ Route::middleware('auth')->group(function () {
     Route::post('/notices/read', [DashboardController::class, 'readNotices'])->name('notices.read');
     Route::get('/membership', [MembershipController::class, 'show'])->name('membership');
     Route::post('/membership', [MembershipController::class, 'submit'])->name('membership.submit');
+    Route::post('/membership/pay', [MpesaController::class, 'pay'])->middleware('throttle:6,1')->name('membership.pay');
+    Route::get('/membership/pay/{mpesaRequest}/status', [MpesaController::class, 'status'])->name('membership.pay.status');
     Route::post('/activities/{activity}/register', [RegistrationController::class, 'store'])->name('activities.register');
     Route::delete('/activities/{activity}/register', [RegistrationController::class, 'destroy'])->name('activities.unregister');
 
@@ -66,6 +73,9 @@ Route::middleware('auth')->group(function () {
         Route::middleware(RequireRole::class.':admin')->group(function () {
             Route::get('/periods', [StaffController::class, 'periods'])->name('periods');
             Route::post('/periods', [StaffController::class, 'storePeriod'])->name('periods.store');
+            Route::get('/payment-settings', [PaymentSettingsController::class, 'edit'])->name('payment.settings');
+            Route::put('/payment-settings', [PaymentSettingsController::class, 'update'])->name('payment.settings.update');
+            Route::post('/payment-settings/token', [PaymentSettingsController::class, 'newToken'])->name('payment.settings.token');
         });
     });
 });

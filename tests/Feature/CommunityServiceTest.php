@@ -98,7 +98,7 @@ class CommunityServiceTest extends TestCase
         $a = $this->activity();
         $this->user('back');
         $this->get('/login?next=/activities/'.$a->id)->assertOk();
-        $this->post('/login', ['email' => 'back@strathmore.edu', 'password' => 'test1234'])->assertRedirect("http://localhost/activities/{$a->id}");
+        $this->post('/login', ['email' => 'back@strathmore.edu', 'password' => 'test1234'])->assertRedirect(url("/activities/{$a->id}"));
     }
 
     public function test_staff_cannot_approve_own_payment_and_approval_is_repeat_safe(): void

@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\AuditLog;
 use App\Models\Membership;
 use App\Models\MembershipPeriod;
+use App\Models\MpesaRequest;
+use App\Models\MpesaSetting;
 use App\Models\Payment;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -16,7 +18,10 @@ class MembershipController extends Controller
         $u = $request->user();
         $period = MembershipPeriod::current();
         $history = $u->memberships()->with('period', 'payment')->latest()->get();
-        return view('membership.show', ['state' => $u->membershipState()] + compact('period', 'history'));
+        $mpesaReady = MpesaSetting::current()->isReady();
+        $waiting = $mpesaReady ? MpesaRequest::where('user_id', $u->id)->whereIn('status', ['pending', 'callback_ok'])
+            ->where('created_at', '>', now()->subMinutes(5))->latest()->first() : null;
+        return view('membership.show', ['state' => $u->membershipState()] + compact('period', 'history', 'mpesaReady', 'waiting'));
     }
 
     public function submit(Request $request)
