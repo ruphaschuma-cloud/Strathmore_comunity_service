@@ -6,7 +6,13 @@ use App\Http\Controllers\LeaderController;
 use App\Http\Controllers\MembershipController;
 use App\Http\Controllers\MpesaController;
 use App\Http\Controllers\Staff\PaymentSettingsController;
+use App\Http\Controllers\NoticeController;
+use App\Http\Controllers\PasswordResetController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PublicController;
+use App\Http\Controllers\Staff\ReminderController;
+use App\Http\Controllers\Staff\ReportController;
+use App\Http\Controllers\Staff\UserAdminController;
 use App\Http\Controllers\RegistrationController;
 use App\Http\Controllers\Staff\StaffController;
 use App\Http\Middleware\RequireRole;
@@ -25,12 +31,20 @@ Route::middleware('guest')->group(function () {
     Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:8,1');
     Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
     Route::post('/register', [AuthController::class, 'register']);
+    Route::get('/forgot-password', [PasswordResetController::class, 'request'])->name('password.request');
+    Route::post('/forgot-password', [PasswordResetController::class, 'email'])->middleware('throttle:5,1')->name('password.email');
+    Route::get('/reset-password/{token}', [PasswordResetController::class, 'form'])->name('password.reset');
+    Route::post('/reset-password', [PasswordResetController::class, 'reset'])->middleware('throttle:5,1')->name('password.update');
 });
 
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::post('/notices/read', [DashboardController::class, 'readNotices'])->name('notices.read');
+    Route::get('/notices', [NoticeController::class, 'index'])->name('notices');
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile');
+    Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::put('/profile/password', [ProfileController::class, 'password'])->name('profile.password');
     Route::get('/membership', [MembershipController::class, 'show'])->name('membership');
     Route::post('/membership', [MembershipController::class, 'submit'])->name('membership.submit');
     Route::post('/membership/pay', [MpesaController::class, 'pay'])->middleware('throttle:6,1')->name('membership.pay');
@@ -65,12 +79,22 @@ Route::middleware('auth')->group(function () {
         Route::get('/partners', [StaffController::class, 'partners'])->name('partners');
         Route::post('/partners', [StaffController::class, 'storePartner'])->name('partners.store');
 
+        Route::get('/reports', [ReportController::class, 'index'])->name('reports');
+        Route::post('/reminders', [ReminderController::class, 'send'])->name('reminders');
+
         Route::middleware(RequireRole::class.':payments')->group(function () {
             Route::get('/payments', [StaffController::class, 'payments'])->name('payments');
             Route::post('/payments/{payment}', [StaffController::class, 'reviewPayment'])->name('payments.decide');
             Route::get('/payments/{payment}/evidence', [StaffController::class, 'evidence'])->name('payments.evidence');
         });
         Route::middleware(RequireRole::class.':admin')->group(function () {
+            Route::get('/users', [UserAdminController::class, 'index'])->name('users');
+            Route::get('/users/new', [UserAdminController::class, 'create'])->name('users.create');
+            Route::post('/users', [UserAdminController::class, 'store'])->name('users.store');
+            Route::get('/users/{user}/edit', [UserAdminController::class, 'edit'])->name('users.edit');
+            Route::put('/users/{user}', [UserAdminController::class, 'update'])->name('users.update');
+            Route::post('/users/{user}/suspend', [UserAdminController::class, 'suspend'])->name('users.suspend');
+            Route::post('/users/{user}/restore', [UserAdminController::class, 'restore'])->name('users.restore');
             Route::get('/periods', [StaffController::class, 'periods'])->name('periods');
             Route::post('/periods', [StaffController::class, 'storePeriod'])->name('periods.store');
             Route::get('/payment-settings', [PaymentSettingsController::class, 'edit'])->name('payment.settings');

@@ -14,6 +14,8 @@
     @auth
       <a href="{{ route('dashboard') }}">My dashboard</a>
       <a href="{{ route('membership') }}">Membership</a>
+      <a href="{{ route('profile') }}">Profile</a>
+      <a class="bell" href="{{ route('notices') }}" aria-label="Notices">&#128276;@if($unread = auth()->user()->notices()->where('read', false)->count())<span class="count">{{ $unread > 9 ? '9+' : $unread }}</span>@endif</a>
       @if(auth()->user()->isLeader())<a href="{{ route('leader.index') }}">Leading</a>@endif
       @if(auth()->user()->isStaff())<a href="{{ route('staff.dashboard') }}">Staff</a>@endif
       <form class="inline" method="post" action="{{ route('logout') }}">@csrf<button class="btn ghost sm">Sign out</button></form>

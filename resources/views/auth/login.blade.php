@@ -10,6 +10,7 @@
     <label><input type="checkbox" name="remember" value="1"> Keep me signed in</label>
     <p><button class="btn">Sign in</button></p>
   </form>
+  <p class="mut"><a href="{{ route('password.request') }}">Forgot password?</a></p>
   <p class="mut">New volunteer? <a href="{{ route('register') }}">Create an account</a></p>
 </div>
 @endsection

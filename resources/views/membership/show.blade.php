@@ -53,7 +53,7 @@
         <p class="mut">Enter your Safaricom number. A prompt appears on your phone, and your membership turns on as soon as you approve it.</p>
         <form method="post" action="{{ route('membership.pay') }}">@csrf
           <label for="phone">M-Pesa phone number</label>
-          <input id="phone" name="phone" value="{{ old('phone') }}" placeholder="0712345678" inputmode="tel" required style="max-width:320px">
+          <input id="phone" name="phone" value="{{ old('phone', auth()->user()->phone) }}" placeholder="0712345678" inputmode="tel" required style="max-width:320px">
           <p><button class="btn gold">Send payment request to my phone</button></p>
         </form>
       @endif

@@ -116,3 +116,10 @@ footer{color:var(--mut);font-size:.85rem;text-align:center;padding:26px 0;border
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 @media(max-width:600px){.hero{padding:34px 20px}.hero h1{font-size:1.7rem}header.top .wrap{gap:10px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}.grid>.card:hover,a.card:hover,.hero:hover,.btn:hover,.list a.item:hover{transform:none}}
+
+/* notices bell */
+.bell{position:relative;text-decoration:none}
+.bell .count{position:absolute;top:-6px;right:-10px;background:var(--bad);color:#fff;border-radius:99px;font-size:.68rem;font-weight:700;padding:1px 6px;line-height:1.3}
+
+/* printing (reports) */
+@media print{header.top,footer,.no-print,.flash{display:none!important}body{background:#fff;color:#000}.card{box-shadow:none;border:0;padding:0}th,td{border:1px solid #999}}

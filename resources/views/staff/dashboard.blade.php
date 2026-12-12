@@ -11,7 +11,9 @@
   <a class="btn" href="{{ route('staff.activities.create') }}">New activity</a>
   <a class="btn ghost" href="{{ route('staff.projects') }}">Projects</a>
   <a class="btn ghost" href="{{ route('staff.partners') }}">Partners</a>
-  @if(auth()->user()->isAdmin())<a class="btn ghost" href="{{ route('staff.periods') }}">Membership periods</a><a class="btn ghost" href="{{ route('staff.payment.settings') }}">Payment account</a>@endif
+  <a class="btn ghost" href="{{ route('staff.reports') }}">Reports</a>
+  <form class="inline" method="post" action="{{ route('staff.reminders') }}">@csrf<button class="btn ghost">Send tomorrow's reminders</button></form>
+  @if(auth()->user()->isAdmin())<a class="btn ghost" href="{{ route('staff.users') }}">Users and roles</a><a class="btn ghost" href="{{ route('staff.periods') }}">Membership periods</a><a class="btn ghost" href="{{ route('staff.payment.settings') }}">Payment account</a>@endif
 </div>
 <div class="card scroll"><h2 style="margin-top:0">Upcoming calendar</h2>
   <table><tr><th>Date</th><th>Activity</th><th>Status</th><th>Registered</th></tr>
