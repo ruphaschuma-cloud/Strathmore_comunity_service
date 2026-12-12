@@ -41,6 +41,7 @@ class PublicController extends Controller
         $u = auth()->user();
         $see = $u && ($mine || $u->isStaff() || $u->leadsActivity($activity));
         $updates = $see ? $activity->announcements()->with('author')->get() : collect();
-        return view('activities.show', ['a' => $activity, 'mine' => $mine, 'updates' => $updates]);
+        $canCopy = $u && ($u->isStaff() || $u->leadsActivity($activity));
+        return view('activities.show', ['a' => $activity, 'mine' => $mine, 'updates' => $updates, 'canCopy' => $canCopy]);
     }
 }

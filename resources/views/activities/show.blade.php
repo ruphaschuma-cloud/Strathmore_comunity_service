@@ -36,7 +36,7 @@
     @else
       <span class="badge {{ $state }}">{{ $state }}</span>
     @endif
-    <button class="btn ghost" type="button" id="copy">Copy link</button>
+    @if($canCopy)<button class="btn ghost" type="button" id="copy">Copy link</button>@endif
   </div>
 </div>
 @if($updates->count())
@@ -47,10 +47,12 @@
   @endforeach
 </div>
 @endif
+@if($canCopy)
 <script>
 document.getElementById('copy').addEventListener('click', function(){
   var b=this, url={{ \Illuminate\Support\Js::from(route('activities.show', $a)) }};
   (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(function(){b.textContent='Link copied'},function(){window.prompt('Copy this link',url)});
 });
 </script>
+@endif
 @endsection

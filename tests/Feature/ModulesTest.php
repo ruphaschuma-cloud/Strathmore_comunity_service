@@ -195,4 +195,15 @@ class ModulesTest extends TestCase
         $this->actingAs($s)->post('/staff/projects', ['name' => '  tree planting ', 'description' => 'y'])->assertSessionHas('error');
         $this->assertSame(1, \App\Models\Project::count());
     }
+
+    public function test_only_leaders_and_staff_see_copy_link(): void
+    {
+        $a = $this->activity();
+        $leader = $this->user('lead');
+        \App\Models\Leadership::create(['activity_id' => $a->id, 'user_id' => $leader->id]);
+        $this->get("/activities/{$a->id}")->assertOk()->assertDontSee('id="copy"', false);
+        $this->actingAs($this->user('vol'))->get("/activities/{$a->id}")->assertDontSee('id="copy"', false);
+        $this->actingAs($leader)->get("/activities/{$a->id}")->assertSee('id="copy"', false);
+        $this->actingAs($this->user('staff', ['staff']))->get("/activities/{$a->id}")->assertSee('id="copy"', false);
+    }
 }
